@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+@media (max-width: 768px) {
+    .profil-wrapper  { padding: 28px 16px 60px !important; }
+    .profil-grid     { grid-template-columns: 1fr !important; gap: 24px !important; }
+    .wishlist-grid   { grid-template-columns: 1fr !important; }
+}
+</style>
+
+<div class="page-banner">
+    <div class="section-tag">Akun Saya</div>
+    <h2>Halo, <em>{{ member.nama.split()[0] }}!</em></h2>
+    <p>Selamat datang di halaman profil kamu</p>
+</div>
+
+<div class="profil-wrapper" style="max-width:1000px; margin:0 auto; padding:50px 40px 80px;">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+        <div style="padding:14px 20px; border-radius:12px; margin-bottom:24px; font-weight:500; font-size:14px;
+            background:rgba(16,185,129,0.1); color:#059669; border:1px solid rgba(16,185,129,0.2);">{{ message }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="profil-grid" style="display:grid; grid-template-columns:300px 1fr; gap:36px; align-items:start;">
+
+        <!-- ===== SIDEBAR PROFIL ===== -->
+        <div>
+            <div style="background:white; border-radius:20px; padding:32px; text-align:center;
+                        box-shadow:0 8px 30px rgba(0,119,182,0.08); border:1px solid rgba(0,119,182,0.07);
+                        margin-bottom:20px;">
+
+                <!-- Avatar / Foto Profil -->
+                <div style="position:relative; display:inline-block; margin-bottom:16px;">
+                    {% if member.foto_profil %}
+                    <img src="/static/images/profil/{{ member.foto_profil }}"
+                         alt="Foto profil {{ member.nama }}"
+                         style="width:88px; height:88px; border-radius:50%; object-fit:cover;
+                                border:3px solid var(--primary);
+                                box-shadow:0 6px 24px rgba(0,119,182,0.2);">
+                    {% else %}
+                    <div style="width:88px; height:88px; border-radius:50%;
+                                background:linear-gradient(135deg, var(--primary), var(--dark));
+                                display:flex; align-items:center; justify-content:center;
+                                font-size:40px; margin:0 auto;
+                                box-shadow:0 6px 24px rgba(0,119,182,0.2);">
+                        {{ member.avatar }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Ikon kamera kecil — shortcut ke edit profil -->
+                    <a href="/profil/edit"
+                       style="position:absolute; bottom:2px; right:2px;
+                              width:28px; height:28px; border-radius:50%;
+                              background:var(--primary); color:white;
+                              display:flex; align-items:center; justify-content:center;
+                              font-size:13px; text-decoration:none;
+                              box-shadow:0 2px 8px rgba(0,119,182,0.4);
+                              transition:background 0.2s;"
+                       title="Ganti foto profil"
+                       onmouseover="this.style.background='var(--dark)'"
+                       onmouseout="this.style.background='var(--primary)'">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    </a>
+                </div>
+
+                <h3 style="font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--dark); margin-bottom:4px;">
+                    {{ member.nama }}
+                </h3>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:{% if member.telepon %}6px{% else %}16px{% endif %};">
+                    {{ member.email }}
+                </p>
+                {% if member.telepon %}
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px; display:flex; align-items:center; gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.72a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/></svg> {{ member.telepon }}</p>
+                {% endif %}
+                <div style="font-size:11px; color:var(--text-muted); padding-top:16px; border-top:1px solid rgba(0,119,182,0.08);">
+                    Bergabung {{ member.dibuat_pada.strftime('%d %B %Y') }}
+                </div>
+            </div>
+
+            <!-- Statistik -->
+            <div style="background:white; border-radius:16px; padding:22px;
+                        box-shadow:0 8px 30px rgba(0,119,182,0.08); border:1px solid rgba(0,119,182,0.07);
+                        margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-around; text-align:center;">
+                    <div>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--dark);">
+                            {{ pemesanan|length }}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:1px; text-transform:uppercase;">
+                            Pemesanan
+                        </div>
+                    </div>
+                    <div style="width:1px; background:rgba(0,119,182,0.1);"></div>
+                    <div>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--dark);">
+                            {{ wishlist|length }}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:1px; text-transform:uppercase;">
+                            Wishlist
+                        </div>
+                    </div>
+                    <div style="width:1px; background:rgba(0,119,182,0.1);"></div>
+                    <div>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--dark);">
+                            {{ ulasan|length }}
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); font-weight:600; letter-spacing:1px; text-transform:uppercase;">
+                            Ulasan
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aksi -->
+            <a href="/profil/edit" style="
+                display:flex; align-items:center; justify-content:center; gap:8px;
+                padding:12px; border-radius:50px; margin-bottom:10px;
+                background:linear-gradient(135deg, var(--primary), var(--dark));
+                color:white; font-weight:600; font-size:14px; text-decoration:none;
+                box-shadow:0 4px 16px rgba(0,119,182,0.25); transition:all 0.2s;"
+               onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 28px rgba(0,119,182,0.35)'"
+               onmouseout="this.style.transform='';this.style.boxShadow='0 4px 16px rgba(0,119,182,0.25)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit Profil
+            </a>
+            <a href="/pesan" class="btn-detail" style="display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; margin-bottom:10px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Pesan Wisata
+            </a>
+            <a href="/wisata" style="display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; padding:12px; border-radius:50px;
+                border:1.5px solid rgba(0,119,182,0.2); color:var(--primary); font-weight:600; font-size:14px;
+                text-decoration:none; margin-bottom:10px; transition:all 0.2s;"
+               onmouseover="this.style.background='rgba(0,119,182,0.05)'" onmouseout="this.style.background=''">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                Jelajahi Destinasi
+            </a>
+            <a href="/keluar" style="display:block; text-align:center; padding:12px; border-radius:50px;
+                border:1.5px solid rgba(239,68,68,0.2); color:#dc2626; font-weight:600; font-size:14px;
+                text-decoration:none; transition:all 0.2s;"
+               onmouseover="this.style.background='rgba(239,68,68,0.05)'" onmouseout="this.style.background=''">
+                Keluar
+            </a>
+        </div>
+
+        <!-- ===== KONTEN UTAMA ===== -->
+        <div>
+
+            <!-- Riwayat Pemesanan -->
+            <div style="margin-bottom:36px;">
+                <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--dark); margin-bottom:20px;">
+                    Riwayat <em style="font-style:italic;">Pemesanan</em>
+                </h3>
+
+                {% if pemesanan %}
+                    {% for p in pemesanan %}
+                    <div style="background:white; border-radius:14px; padding:20px 24px; margin-bottom:12px;
+                                box-shadow:0 4px 20px rgba(0,119,182,0.07); border:1px solid rgba(0,119,182,0.07);">
+                        <!-- Baris atas: info + badge status -->
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <div style="font-weight:600; color:var(--dark); font-size:15px;">{{ p.destinasi }}</div>
+                                <div style="font-size:13px; color:var(--text-muted); margin-top:3px; display:flex; align-items:center; gap:12px;">
+                                    <span style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> {{ p.tanggal }}</span>
+                                    <span style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> {{ p.jumlah_orang }} orang</span>
+                                </div>
+                                {% if p.tipe_paket %}
+                                <div style="margin-top:6px; display:inline-flex; gap:6px; align-items:center;">
+                                    <span style="padding:3px 10px; border-radius:50px; font-size:11px; font-weight:700;
+                                        background:{{ 'rgba(14,165,233,0.1)' if p.tipe_paket == 'basic' else ('rgba(245,158,11,0.1)' if p.tipe_paket == 'standard' else 'rgba(139,92,246,0.1)') }};
+                                        color:{{ '#0284c7' if p.tipe_paket == 'basic' else ('#d97706' if p.tipe_paket == 'standard' else '#7c3aed') }};">
+                                        {{ 'Basic' if p.tipe_paket == 'basic' else ('Standard' if p.tipe_paket == 'standard' else 'Premium') }}
+                                    </span>
+                                    <span style="font-size:13px; font-weight:600; color:var(--dark);">{{ 'Rp {:,}'.format(p.harga_total).replace(',','.') }}</span>
+                                </div>
+                                {% endif %}
+                                <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                                    Dipesan {{ p.dibuat_pada.strftime('%d %b %Y') }}
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+                                <span style="padding:5px 14px; border-radius:50px; font-size:12px; font-weight:600; white-space:nowrap;
+                                    background:{{ '#d1fae5' if p.status == 'Dikonfirmasi' else ('#fee2e2' if p.status == 'Ditolak' else '#fef3c7') }};
+                                    color:{{ '#065f46' if p.status == 'Dikonfirmasi' else ('#991b1b' if p.status == 'Ditolak' else '#92400e') }};">
+                                    {{ p.status }}
+                                </span>
+                                <span style="padding:4px 12px; border-radius:50px; font-size:11px; font-weight:600; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;
+                                    background:{{ '#d1fae5' if p.status_bayar == 'Lunas' else ('#dbeafe' if p.status_bayar == 'Menunggu Verifikasi' else '#f3f4f6') }};
+                                    color:{{ '#065f46' if p.status_bayar == 'Lunas' else ('#1e40af' if p.status_bayar == 'Menunggu Verifikasi' else '#374151') }};">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">{% if p.status_bayar == 'Lunas' %}<polyline points="20 6 9 17 4 12"/>{% elif p.status_bayar == 'Menunggu Verifikasi' %}<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>{% else %}<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>{% endif %}</svg>
+                                    {{ p.status_bayar }}
+                                </span>
+                            </div>
+                        </div>
+                        <!-- Baris bawah: upload bukti / status bayar -->
+                        {% if p.status_bayar == 'Belum Bayar' and p.status != 'Ditolak' %}
+                        <form method="POST" action="/pemesanan/{{ p.id }}/bayar" enctype="multipart/form-data"
+                              style="border-top:1px solid rgba(0,119,182,0.08); padding-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <input type="file" name="bukti_bayar" accept=".jpg,.jpeg,.png,.webp"
+                                   style="font-size:13px; color:var(--text-muted); flex:1; min-width:0;">
+                            <button type="submit"
+                                    style="padding:8px 18px; border-radius:50px; border:none; background:var(--primary); color:white; font-family:'Outfit',sans-serif; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:6px;"
+                                    onmouseover="this.style.background='var(--dark)'" onmouseout="this.style.background='var(--primary)'">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+                                Upload Bukti Bayar
+                            </button>
+                        </form>
+                        {% elif p.status_bayar == 'Menunggu Verifikasi' %}
+                        <div style="border-top:1px solid rgba(0,119,182,0.08); padding-top:10px; font-size:12px; color:#1e40af; font-style:italic; display:flex; align-items:center; gap:6px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            Bukti transfer sedang diverifikasi oleh admin
+                        </div>
+                        {% elif p.status_bayar == 'Lunas' %}
+                        <div style="border-top:1px solid rgba(0,119,182,0.08); padding-top:10px; font-size:12px; color:#065f46; font-weight:600; display:flex; align-items:center; gap:6px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            Pembayaran telah dikonfirmasi
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div style="background:white; border-radius:14px; padding:40px; text-align:center;
+                            border:1px dashed rgba(0,119,182,0.2);">
+                    <div style="margin-bottom:12px; display:flex; justify-content:center;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.2" stroke-linecap="round" opacity="0.35"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:15px; margin-bottom:16px;">Belum ada pemesanan.</p>
+                    <a href="/pesan" class="btn-detail" style="margin-top:0;">Pesan Sekarang</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Wishlist -->
+            <div style="margin-bottom:36px;">
+                <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--dark); margin-bottom:20px;">
+                    Wishlist <em style="font-style:italic;">Saya</em>
+                </h3>
+
+                {% if wishlist %}
+                <div id="wishlist-grid" class="wishlist-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    {% for w in wishlist %}
+                    <div id="wcard-{{ w.wisata.id }}" style="background:white; border-radius:14px; overflow:hidden;
+            box-shadow:0 4px 20px rgba(0,119,182,0.07); border:1px solid rgba(0,119,182,0.07);
+            display:flex; align-items:center; gap:0;">
+                        <img src="{{ url_for('static', filename='images/' + w.wisata.gambar) }}"
+                             alt="{{ w.wisata.nama }}"
+                             style="width:80px; height:80px; object-fit:cover; flex-shrink:0;">
+                        <div style="padding:12px 14px; flex:1; min-width:0;">
+                            <div style="font-weight:600; color:var(--dark); font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ w.wisata.nama }}</div>
+                            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">{{ w.wisata.lokasi }}</div>
+                            <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+                                <a href="/wisata/{{ w.wisata.id }}"
+                                   style="font-size:12px; font-weight:600; color:var(--primary); text-decoration:none;">
+                                    Lihat →
+                                </a>
+                                
+                                <button onclick="hapusWishlist(this, {{ w.wisata.id }})" 
+        style="font-size:12px; color:#dc2626; background:none; border:none; cursor:pointer; font-family:'Outfit',sans-serif; font-weight:500; padding:0; display:inline-flex; align-items:center; gap:4px;">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="#dc2626" stroke="#dc2626" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Hapus
+</button>
+
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="background:white; border-radius:14px; padding:40px; text-align:center;
+                            border:1px dashed rgba(0,119,182,0.2);">
+                    <div style="margin-bottom:12px; display:flex; justify-content:center;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.2" stroke-linecap="round" opacity="0.35"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:15px; margin-bottom:16px;">Belum ada destinasi di wishlist.</p>
+                    <a href="/wisata" style="display:inline-block; padding:10px 24px; border-radius:50px;
+                        background:var(--primary); color:white; font-weight:600; font-size:14px; text-decoration:none;">
+                        Jelajahi Destinasi
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+<script>
+          async function hapusWishlist(btn, id) {
+    const res = await fetch(`/wishlist/toggle/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'removed') {
+        document.getElementById(`wcard-${id}`).remove();
+
+        // Cek apakah grid sudah kosong
+        const grid = document.getElementById('wishlist-grid');
+        if (grid && grid.children.length === 0) {
+            grid.outerHTML = `
+                <div style="background:white; border-radius:14px; padding:40px; text-align:center;
+                            border:1px dashed rgba(0,119,182,0.2);">
+                    <div style="margin-bottom:12px; display:flex; justify-content:center;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.2" stroke-linecap="round" opacity="0.35">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:15px; margin-bottom:16px;">Belum ada destinasi di wishlist.</p>
+                    <a href="/wisata" style="display:inline-block; padding:10px 24px; border-radius:50px;
+                        background:var(--primary); color:white; font-weight:600; font-size:14px; text-decoration:none;">
+                        Jelajahi Destinasi
+                    </a>
+                </div>`;
+        }
+    }
+}
+</script>
+           
+
+            <!-- Ulasan Saya -->
+            <div>
+                <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--dark); margin-bottom:20px;">
+                    Ulasan <em style="font-style:italic;">Saya</em>
+                </h3>
+
+                {% if ulasan %}
+                    {% for u in ulasan %}
+                    <div style="background:white; border-radius:14px; padding:20px 24px; margin-bottom:12px;
+                                box-shadow:0 4px 20px rgba(0,119,182,0.07); border:1px solid rgba(0,119,182,0.07);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <div style="font-weight:600; color:var(--dark);">{{ u.wisata.nama }}</div>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span style="font-size:12px; color:var(--text-muted);">{{ u.dibuat_pada.strftime('%d %b %Y') }}</span>
+                                <form method="POST" action="/ulasan/hapus/{{ u.id }}" onsubmit="return confirm('Hapus ulasan ini?')" style="margin:0;">
+                                    <button type="submit" style="padding:4px 10px; border-radius:8px; font-size:12px; background:rgba(239,68,68,0.08); color:#dc2626; border:none; cursor:pointer; font-family:'Outfit',sans-serif; transition:background 0.2s; display:inline-flex; align-items:center; gap:4px;"
+                                            onmouseover="this.style.background='rgba(239,68,68,0.18)'" onmouseout="this.style.background='rgba(239,68,68,0.08)'">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:2px; margin-bottom:8px;">
+                            {% for i in range(1, 6) %}
+                            <span style="font-size:15px; color:{{ '#f4a261' if i <= u.rating else '#e2e8f0' }};">★</span>
+                            {% endfor %}
+                        </div>
+                        <p style="font-size:14px; color:var(--text-muted); line-height:1.7; margin:0;">{{ u.komentar }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div style="background:white; border-radius:14px; padding:40px; text-align:center;
+                            border:1px dashed rgba(0,119,182,0.2);">
+                    <div style="margin-bottom:12px; display:flex; justify-content:center;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.2" stroke-linecap="round" opacity="0.35"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <p style="color:var(--text-muted); font-size:15px; margin-bottom:16px;">Belum ada ulasan.</p>
+                    <a href="/wisata" style="display:inline-block; padding:10px 24px; border-radius:50px;
+                        background:var(--primary); color:white; font-weight:600; font-size:14px; text-decoration:none;">
+                        Jelajahi Destinasi
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin — Pariwisata Indonesia</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+
+    <style>
+        /* =============================================
+           ADMIN NAVBAR — RESPONSIVE
+        ============================================= */
+
+        /* Pastikan padding-top body sesuai tinggi navbar */
+        body { padding-top: 60px; }
+
+        .admin-navbar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 60px;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,119,182,0.1);
+            z-index: 1000;
+            transition: box-shadow 0.3s;
+        }
+        .admin-navbar.scrolled {
+            box-shadow: 0 4px 24px rgba(0,119,182,0.1);
+        }
+
+        /* Logo */
+        .admin-navbar .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .admin-navbar .logo span.dot { color: var(--accent); }
+        .admin-navbar .logo .badge-admin {
+            font-family: 'Outfit', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--accent);
+            vertical-align: middle;
+            background: rgba(244,162,97,0.12);
+            padding: 2px 7px;
+            border-radius: 50px;
+            line-height: 1.6;
+        }
+
+        /* Nav links — desktop */
+        .admin-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            margin: 0; padding: 0;
+        }
+        .admin-nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+        .admin-nav-links a:hover,
+        .admin-nav-links a.active {
+            background: rgba(0,119,182,0.08);
+            color: var(--primary);
+        }
+        .admin-nav-links .btn-website {
+            background: rgba(0,119,182,0.08);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .admin-nav-links .btn-website:hover {
+            background: rgba(0,119,182,0.16);
+        }
+        .admin-nav-links .btn-logout {
+            background: rgba(220,38,38,0.08);
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .admin-nav-links .btn-logout:hover {
+            background: rgba(220,38,38,0.16);
+        }
+
+        /* Divider antar grup nav */
+        .admin-nav-links .nav-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(0,119,182,0.12);
+            margin: 0 4px;
+        }
+
+        /* Hamburger */
+        .admin-hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            z-index: 1100;
+        }
+        .admin-hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text-muted);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* =============================================
+           MOBILE DRAWER
+        ============================================= */
+        @media (max-width: 768px) {
+
+            .admin-hamburger { display: flex; }
+
+            .admin-nav-links {
+                display: none;
+                position: fixed;
+                top: 60px;
+                left: 0; right: 0;
+                background: rgba(255,255,255,0.98);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+                padding: 8px 0 16px;
+                border-bottom: 1px solid rgba(0,119,182,0.1);
+                box-shadow: 0 8px 30px rgba(0,119,182,0.1);
+                z-index: 999;
+                max-height: calc(100vh - 60px);
+                overflow-y: auto;
+            }
+            .admin-nav-links.open { display: flex; }
+
+            .admin-nav-links li { width: 100%; }
+
+            .admin-nav-links a {
+                border-radius: 0;
+                padding: 13px 22px;
+                font-size: 15px;
+                border-bottom: 1px solid rgba(0,119,182,0.06);
+            }
+            .admin-nav-links a:hover,
+            .admin-nav-links a.active {
+                border-radius: 0;
+                background: rgba(0,119,182,0.06);
+            }
+
+            .admin-nav-links .nav-divider {
+                width: 100%;
+                height: 1px;
+                margin: 4px 0;
+            }
+
+            /* Tombol website & logout tampak beda di mobile */
+            .admin-nav-links .btn-website {
+                background: none;
+                color: var(--primary);
+                border-bottom: 1px solid rgba(0,119,182,0.06);
+            }
+            .admin-nav-links .btn-logout {
+                background: none;
+                color: #dc2626;
+                border-bottom: none;
+            }
+            .admin-nav-links .btn-logout:hover {
+                background: rgba(239,68,68,0.06);
+            }
+
+            /* Dark mode toggle — tampil inline di drawer */
+            .admin-nav-links .dark-toggle-li a {
+                justify-content: space-between;
+            }
+        }
+
+        /* =============================================
+           DARK MODE — ADMIN NAVBAR
+        ============================================= */
+        [data-theme="dark"] .admin-navbar {
+            background: rgba(15,23,42,0.97);
+            border-bottom-color: rgba(56,189,248,0.1);
+        }
+        [data-theme="dark"] .admin-navbar .logo { color: var(--primary); }
+        [data-theme="dark"] .admin-nav-links a { color: var(--text-muted); }
+        [data-theme="dark"] .admin-nav-links a:hover,
+        [data-theme="dark"] .admin-nav-links a.active {
+            background: rgba(56,189,248,0.08);
+            color: var(--primary);
+        }
+        [data-theme="dark"] .admin-hamburger span { background: var(--text-muted); }
+
+        @media (max-width: 768px) {
+            [data-theme="dark"] .admin-nav-links {
+                background: rgba(15,23,42,0.98);
+                border-bottom-color: rgba(56,189,248,0.1);
+            }
+            [data-theme="dark"] .admin-nav-links a {
+                border-bottom-color: rgba(56,189,248,0.06);
+            }
+            [data-theme="dark"] .admin-nav-links .btn-logout { color: #fca5a5; }
+        }
+
+        /* =============================================
+           ADMIN CONTENT — RESPONSIVE PADDING
+        ============================================= */
+        @media (max-width: 768px) {
+            .page-banner { padding: 60px 20px 44px !important; }
+            .page-banner h2 { font-size: clamp(24px, 6vw, 36px) !important; }
+
+            /* Admin dashboard stats grid */
+            div[style*="grid-template-columns:repeat(5,1fr)"] {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+            div[style*="grid-template-columns:repeat(4,1fr)"] {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        @media (max-width: 480px) {
+            div[style*="grid-template-columns:repeat(5,1fr)"] {
+                grid-template-columns: 1fr 1fr !important;
+            }
+            div[style*="grid-template-columns:repeat(4,1fr)"] {
+                grid-template-columns: 1fr 1fr !important;
+            }
+        }
+
+        /* Tabel admin — scroll horizontal di mobile */
+        @media (max-width: 768px) {
+            div[style*="overflow:hidden"] > table,
+            div[style*="overflow: hidden"] > table {
+                min-width: 600px;
+            }
+            /* Wrapper scroll horizontal */
+            .table-scroll-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 18px;
+            }
+
+            /* Padding konten admin */
+            div[style*="padding:50px 40px"] {
+                padding: 28px 16px 60px !important;
+            }
+            div[style*="max-width:1300px"] {
+                padding: 28px 14px 60px !important;
+            }
+            div[style*="max-width:1000px"] {
+                padding: 28px 14px 60px !important;
+            }
+            div[style*="max-width:1100px"] {
+                padding: 28px 14px 60px !important;
+            }
+            div[style*="max-width:800px"] {
+                padding: 28px 14px 60px !important;
+            }
+
+            /* Form grid 2-kolom → 1 kolom di mobile */
+            div[style*="grid-template-columns:1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+            div[style*="grid-template-columns: 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Pemesanan card body — 3 kolom → 1 kolom */
+            div[style*="grid-template-columns:1fr 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ADMIN NAVBAR ===== -->
+<nav class="admin-navbar" id="admin-navbar">
+
+    <!-- Logo -->
+    <a href="/admin" class="logo">
+        Pariwisata<span class="dot">.</span>
+        <span class="badge-admin">ADMIN</span>
+    </a>
+
+    <!-- Hamburger (mobile) -->
+    <button class="admin-hamburger" id="admin-hamburger"
+            onclick="toggleAdminMenu()" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Nav Links -->
+    <ul class="admin-nav-links" id="admin-nav-links">
+
+        <!-- Menu utama admin -->
+        <li>
+            <a href="/admin">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Dashboard
+            </a>
+        </li>
+        <li>
+            <a href="/admin/pemesanan">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Pemesanan
+            </a>
+        </li>
+        <li>
+            <a href="/admin/feedback">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Feedback
+            </a>
+        </li>
+        <li>
+            <a href="/admin/ulasan">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                Ulasan
+            </a>
+        </li>
+        <li>
+            <a href="/admin/member">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Member
+            </a>
+        </li>
+
+        <!-- Divider -->
+        <li class="nav-divider" aria-hidden="true"></li>
+
+        <!-- Dark Mode Toggle -->
+        <li>
+            <button id="theme-toggle" title="Ganti tema" onclick="toggleTheme()" style="
+                background:none; border:none; cursor:pointer;
+                padding:7px 13px; border-radius:50px;
+                color:var(--text-muted); line-height:1;
+                transition:color 0.3s, background 0.3s;
+                display:flex; align-items:center; gap:6px;
+                font-family:'Outfit',sans-serif; font-size:14px; font-weight:500;
+                width:100%;"
+                onmouseover="this.style.background='rgba(0,119,182,0.08)'; this.style.color='var(--primary)'"
+                onmouseout="this.style.background='none'; this.style.color='var(--text-muted)'">
+                <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+                <span id="theme-label">Tema</span>
+            </button>
+        </li>
+
+        <!-- Divider -->
+        <li class="nav-divider" aria-hidden="true"></li>
+
+        <!-- Tombol ke Website -->
+        <li>
+            <a href="/" class="btn-website">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Website
+            </a>
+        </li>
+
+        <!-- Logout -->
+        <li>
+            <a href="/admin/logout" class="btn-logout">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Logout
+            </a>
+        </li>
+
+    </ul>
+</nav>
+
+{% block admin_content %}{% endblock %}
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="logo">Pariwisata<span>.</span></span>
+            <p>Panel Admin — Kelola konten website pariwisata Indonesia.</p>
+        </div>
+        <div class="footer-links">
+            <h4>Menu Admin</h4>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/pemesanan">Pemesanan</a>
+            <a href="/admin/feedback">Feedback</a>
+            <a href="/admin/ulasan">Ulasan</a>
+            <a href="/admin/member">Member</a>
+        </div>
+        <div class="footer-social">
+            <h4>Website</h4>
+            <a href="/">Beranda</a>
+            <a href="/wisata">Destinasi</a>
+            <a href="/galeri">Galeri</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Pariwisata Indonesia. All rights reserved.</span>
+        <span>Admin Panel</span>
+    </div>
+</footer>
+
+<script>
+/* =============================================
+   DARK MODE
+============================================= */
+function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.getElementById('icon-sun').style.display   = isDark ? 'none'  : 'block';
+    document.getElementById('icon-moon').style.display  = isDark ? 'block' : 'none';
+    const lbl = document.getElementById('theme-label');
+    if (lbl) lbl.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+}
+function toggleTheme() {
+    const current = localStorage.getItem('theme') || 'light';
+    const next    = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    applyTheme(next);
+}
+applyTheme(localStorage.getItem('theme') || 'light');
+
+/* =============================================
+   HAMBURGER MENU
+============================================= */
+function toggleAdminMenu() {
+    const ul  = document.getElementById('admin-nav-links');
+    const btn = document.getElementById('admin-hamburger');
+    const isOpen = ul.classList.toggle('open');
+    const spans  = btn.querySelectorAll('span');
+    if (isOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity   = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+    } else {
+        spans[0].style.transform = '';
+        spans[1].style.opacity   = '';
+        spans[2].style.transform = '';
+    }
+}
+
+// Tutup drawer klik di luar navbar
+document.addEventListener('click', (e) => {
+    const nav = document.getElementById('admin-navbar');
+    const ul  = document.getElementById('admin-nav-links');
+    if (ul && !nav.contains(e.target) && ul.classList.contains('open')) {
+        toggleAdminMenu();
+    }
+});
+
+// Tutup drawer saat link diklik
+document.querySelectorAll('.admin-nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+        const ul = document.getElementById('admin-nav-links');
+        if (ul && ul.classList.contains('open')) toggleAdminMenu();
+    });
+});
+
+/* =============================================
+   NAVBAR SCROLL SHADOW
+============================================= */
+const adminNavbar = document.getElementById('admin-navbar');
+window.addEventListener('scroll', () => {
+    adminNavbar.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+/* =============================================
+   ACTIVE NAV LINK
+============================================= */
+const currentPath = window.location.pathname;
+document.querySelectorAll('.admin-nav-links a').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && href !== '/' && currentPath.startsWith(href)) {
+        link.classList.add('active');
+    } else if (href === currentPath) {
+        link.classList.add('active');
+    }
+});
+
+/* =============================================
+   REVEAL ON SCROLL
+============================================= */
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('active');
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* =============================================
+   TABEL — BUNGKUS DENGAN SCROLL WRAPPER DI MOBILE
+============================================= */
+if (window.innerWidth <= 768) {
+    document.querySelectorAll('table').forEach(table => {
+        const parent = table.parentElement;
+        if (parent && !parent.classList.contains('table-scroll-wrapper')) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-scroll-wrapper';
+            parent.insertBefore(wrapper, table);
+            wrapper.appendChild(table);
+        }
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pariwisata Indonesia</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jelajahi keindahan alam dan budaya Nusantara Indonesia">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <div class="logo">Pariwisata<span>.</span></div>
+
+    <button class="hamburger-btn" id="hamburger-btn"
+            onclick="toggleMenu()" aria-label="Toggle menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <ul>
+        <li><a href="/">Beranda</a></li>
+        <li><a href="/wisata">Destinasi</a></li>
+        <li><a href="/galeri">Galeri</a></li>
+        <li><a href="/pesan">Pesan Paket</a></li>
+        <li><a href="/feedback">Feedback</a></li>
+
+        <!-- Dark Mode Toggle -->
+        <li>
+            <button id="theme-toggle" title="Ganti tema" onclick="toggleTheme()" style="
+                background:none; border:none; cursor:pointer;
+                padding:8px 10px; border-radius:50px;
+                color:var(--text-muted); font-size:16px; line-height:1;
+                transition:color 0.3s, background 0.3s;
+                display:flex; align-items:center;"
+                onmouseover="this.style.background='rgba(0,119,182,0.08)'; this.style.color='var(--primary)'"
+                onmouseout="this.style.background='none'; this.style.color='var(--text-muted)'">
+                <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </li>
+
+        <!-- MEMBER AUTH -->
+        {% if current_member %}
+        <li style="position:relative;" id="member-menu-wrap">
+            <!-- Tombol avatar (desktop only) -->
+            <button onclick="toggleMemberMenu()" style="
+                display:flex; align-items:center; gap:8px;
+                background:rgba(0,119,182,0.06); border:1.5px solid rgba(0,119,182,0.12);
+                border-radius:50px; padding:7px 14px 7px 8px; cursor:pointer;
+                font-family:'Outfit',sans-serif; font-size:14px; font-weight:600;
+                color:var(--primary); transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(0,119,182,0.12)'"
+                onmouseout="this.style.background='rgba(0,119,182,0.06)'">
+                {% if current_member.foto_profil %}
+                <img src="/static/images/profil/{{ current_member.foto_profil }}"
+                     alt="foto profil"
+                     style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:1.5px solid var(--primary);">
+                {% else %}
+                <span style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, var(--primary), var(--dark)); display:flex; align-items:center; justify-content:center; color:white;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                </span>
+                {% endif %}
+                {{ current_member.nama.split()[0] }}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <!-- Dropdown desktop -->
+            <div id="member-dropdown" style="
+                display:none; position:absolute; right:0; left:auto; top:calc(100% + 10px);
+                background:white; border-radius:16px; min-width:180px;
+                box-shadow:0 20px 60px rgba(0,119,182,0.15); border:1px solid rgba(0,119,182,0.1);
+                padding:8px; z-index:1001; overflow:hidden;">
+                <a href="/profil" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; text-decoration:none; color:var(--text); font-size:14px; transition:background 0.2s;"
+                   onmouseover="this.style.background='rgba(0,119,182,0.06)'" onmouseout="this.style.background=''">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Profil Saya
+                </a>
+                <a href="/pesan" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; text-decoration:none; color:var(--text); font-size:14px; transition:background 0.2s;"
+                   onmouseover="this.style.background='rgba(0,119,182,0.06)'" onmouseout="this.style.background=''">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Pesan Wisata
+                </a>
+                <div style="height:1px; background:rgba(0,119,182,0.08); margin:6px 0;"></div>
+                <a href="/keluar" style="display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; text-decoration:none; color:#dc2626; font-size:14px; font-weight:500; transition:background 0.2s;"
+                   onmouseover="this.style.background='rgba(239,68,68,0.06)'" onmouseout="this.style.background=''">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Keluar
+                </a>
+            </div>
+
+            <!-- Link mobile (hanya tampil di drawer mobile) -->
+            <div class="member-mobile-links">
+                <a href="/profil">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                    Profil Saya
+                </a>
+                <a href="/pesan">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Pesan Wisata
+                </a>
+                <a href="/keluar" class="keluar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Keluar
+                </a>
+            </div>
+        </li>
+
+        {% else %}
+        <!-- Belum login -->
+        <li>
+            <a href="/masuk" style="
+                padding:8px 18px; border-radius:50px; font-size:14px; font-weight:600;
+                color:var(--primary); text-decoration:none; border:1.5px solid rgba(0,119,182,0.25);
+                transition:all 0.2s;"
+                onmouseover="this.style.background='rgba(0,119,182,0.06)'" onmouseout="this.style.background=''">
+                Masuk
+            </a>
+        </li>
+        <li>
+            <a href="/daftar" style="
+                padding:8px 18px; border-radius:50px; font-size:14px; font-weight:600;
+                color:white; background:var(--primary); text-decoration:none;
+                transition:all 0.2s; box-shadow:0 4px 16px rgba(0,119,182,0.25);"
+                onmouseover="this.style.background='var(--dark)'" onmouseout="this.style.background='var(--primary)'">
+                Daftar
+            </a>
+        </li>
+        {% endif %}
+
+        {% if current_user.is_authenticated %}
+        <li>
+            <a href="/admin" style="
+                padding:8px 16px; border-radius:50px; font-size:14px; font-weight:500;
+                color:white; background:var(--dark); text-decoration:none;
+                transition:background 0.3s; display:inline-flex; align-items:center; gap:7px;"
+               onmouseover="this.style.background='#000'"
+               onmouseout="this.style.background='var(--dark)'">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Admin
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <span class="logo">Pariwisata<span>.</span></span>
+            <p>Menjelajahi keindahan alam dan budaya Nusantara — dari Sabang sampai Merauke.</p>
+        </div>
+        <div class="footer-links">
+            <h4>Navigasi</h4>
+            <a href="/">Beranda</a>
+            <a href="/wisata">Destinasi</a>
+            <a href="/galeri">Galeri</a>
+            <a href="/pesan">Pesan Paket</a>
+        </div>
+        <div class="footer-social">
+            <h4>Ikuti Kami</h4>
+            <div class="social-links">
+                <a href="#" class="social-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                    Instagram
+                </a>
+                <a href="#" class="social-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    Facebook
+                </a>
+                <a href="#" class="social-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+                    Youtube
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© 2026 Pariwisata Indonesia. All rights reserved.</span>
+        <span>Made with ♥ for Nusantara</span>
+    </div>
+</footer>
+
+<script>
+// DARK MODE
+function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.getElementById('icon-sun').style.display  = isDark ? 'none'  : 'block';
+    document.getElementById('icon-moon').style.display = isDark ? 'block' : 'none';
+}
+function toggleTheme() {
+    const current = localStorage.getItem('theme') || 'light';
+    const next    = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', next);
+    applyTheme(next);
+}
+applyTheme(localStorage.getItem('theme') || 'light');
+
+// HAMBURGER MENU
+function toggleMenu() {
+    const ul  = document.querySelector('.navbar ul');
+    const btn = document.getElementById('hamburger-btn');
+    const isOpen = ul.classList.toggle('open');
+    const spans  = btn.querySelectorAll('span');
+    if (isOpen) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity   = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+    } else {
+        spans[0].style.transform = '';
+        spans[1].style.opacity   = '';
+        spans[2].style.transform = '';
+    }
+}
+
+// Tutup drawer kalau klik di luar navbar
+document.addEventListener('click', (e) => {
+    const nav = document.querySelector('.navbar');
+    const ul  = document.querySelector('.navbar ul');
+    if (ul && !nav.contains(e.target) && ul.classList.contains('open')) {
+        toggleMenu();
+    }
+});
+
+// Tutup drawer kalau link diklik
+document.querySelectorAll('.navbar a').forEach(link => {
+    link.addEventListener('click', () => {
+        const ul = document.querySelector('.navbar ul');
+        if (ul && ul.classList.contains('open')) toggleMenu();
+    });
+});
+
+// NAVBAR SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ACTIVE NAV LINK
+const currentPath = window.location.pathname;
+document.querySelectorAll('.navbar a').forEach(link => {
+    if (link.getAttribute('href') === currentPath) link.classList.add('active');
+});
+
+// MEMBER DROPDOWN (desktop)
+function toggleMemberMenu() {
+    if (window.innerWidth <= 768) return;
+    const dd = document.getElementById('member-dropdown');
+    if (!dd) return;
+    dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 768) return;
+    const wrap = document.getElementById('member-menu-wrap');
+    const dd   = document.getElementById('member-dropdown');
+    if (dd && wrap && !wrap.contains(e.target)) {
+        dd.style.display = 'none';
+    }
+});
+
+// REVEAL ON SCROLL
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('active');
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// COUNTER ANIMATION
+function animateCounter(el) {
+    const target   = +el.getAttribute('data-target');
+    const duration = 2000;
+    const start    = performance.now();
+    const update   = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased    = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.ceil(eased * target).toLocaleString();
+        if (progress < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+}
+const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            counterObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.5 });
+document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+</script>
+
+</body>
+</html>

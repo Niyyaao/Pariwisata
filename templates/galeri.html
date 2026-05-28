@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-banner">
+    <div class="section-tag">Keindahan Nusantara</div>
+    <h2>Galeri <em>Foto</em></h2>
+    <p>Koleksi foto-foto terbaik dari penjuru Indonesia</p>
+</div>
+
+<section class="galeri-section">
+    <!-- Filter Kategori -->
+    <div class="galeri-filter">
+        <button class="filter-btn active" data-filter="all">Semua</button>
+        <button class="filter-btn" data-filter="pantai"> Pantai</button>
+        <button class="filter-btn" data-filter="gunung"> Gunung</button>
+        <button class="filter-btn" data-filter="alam"> Hutan & Alam</button>
+        <button class="filter-btn" data-filter="budaya"> Budaya</button>
+        <button class="filter-btn" data-filter="kota"> Kota</button>
+    </div>
+
+    <div class="galeri-grid">
+        {% set fotos = [
+            {"file": "pantai1.jpg", "judul": "Pantai Indonesia", "kategori": "pantai", "label": "Pantai"},
+            {"file": "pantai2.jpg", "judul": "Pantai Indonesia", "kategori": "pantai", "label": "Pantai"},
+            {"file": "pantai3.jpg", "judul": "Pantai Indonesia", "kategori": "pantai", "label": "Pantai"},
+
+            {"file": "gunung1.jpg", "judul": "Pegunungan Indonesia", "kategori": "gunung", "label": "Gunung"},
+            {"file": "gunung2.jpg", "judul": "Pegunungan Indonesia", "kategori": "gunung", "label": "Gunung"},
+            {"file": "gunung3.jpg", "judul": "Pegunungan Indonesia", "kategori": "gunung", "label": "Gunung"},
+
+            {"file": "alam1.jpg", "judul": "Hutan & Alam", "kategori": "alam", "label": "Hutan & Alam"},
+            {"file": "alam2.jpg", "judul": "Hutan & Alam", "kategori": "alam", "label": "Hutan & Alam"},
+            {"file": "alam3.jpg", "judul": "Hutan & Alam", "kategori": "alam", "label": "Hutan & Alam"},
+
+            {"file": "budaya1.jpg", "judul": "Budaya & Tradisi", "kategori": "budaya", "label": "Budaya"},
+            {"file": "budaya2.jpg", "judul": "Budaya & Tradisi", "kategori": "budaya", "label": "Budaya"},
+            {"file": "budaya3.jpg", "judul": "Budaya & Tradisi", "kategori": "budaya", "label": "Budaya"},
+            
+            {"file": "kota1.jpg", "judul": "Kota Indonesia", "kategori": "kota", "label": "Kota"},
+            {"file": "kota2.jpg", "judul": "Kota Indonesia", "kategori": "kota", "label": "Kota"},
+            {"file": "kota3.jpg", "judul": "Kota Indonesia", "kategori": "kota", "label": "Kota"}
+        ] %}
+        {% for foto in fotos %}
+        {% set img_url = url_for('static', filename='images/' + foto.file) %}
+        <div class="galeri-item reveal" data-kategori="{{ foto.kategori }}" onclick="openLightbox('{{ img_url }}', '{{ foto.judul }}')">
+            <img src="{{ img_url }}" alt="{{ foto.judul }}">
+            <div class="galeri-overlay">
+                <span class="galeri-kategori">{{ foto.label }}</span>
+                <h3>{{ foto.judul }}</h3>
+                <span class="galeri-zoom"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Tutup">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption"></p>
+</div>
+
+<script>
+// Filter
+const filterBtns = document.querySelectorAll('.filter-btn');
+const galeriItems = document.querySelectorAll('.galeri-item');
+
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.getAttribute('data-filter');
+        galeriItems.forEach(item => {
+            if (filter === 'all' || item.getAttribute('data-kategori') === filter) {
+                item.style.display = 'block';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Lightbox
+function openLightbox(src, caption) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-caption').innerText = caption;
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeLightbox(); });
+</script>
+
+{% endblock %}

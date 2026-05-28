@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<div class="page-banner">
+    <div class="section-tag">Panel Admin</div>
+    <h2>Kritik <em>&amp; Saran</em></h2>
+    <p>Semua pesan masuk dari pengunjung</p>
+</div>
+
+<div style="max-width:1000px; margin:0 auto; padding:50px 40px 80px;">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+        <div style="padding:14px 20px; border-radius:12px; margin-bottom:24px; font-weight:500; background:#d1fae5; color:#065f46;">{{ message }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px;">
+        <div>
+            <h3 style="font-family:'Cormorant Garamond',serif; font-size:28px; color:var(--dark);">Semua Feedback</h3>
+            <p style="color:var(--text-muted); font-size:14px; margin-top:4px;">Total: {{ feedback|length }} pesan</p>
+        </div>
+        <a href="/admin" style="color:var(--text-muted); font-size:14px; text-decoration:none;">← Kembali ke Admin</a>
+    </div>
+
+    {% if feedback %}
+        {% for f in feedback %}
+        <div style="background:white; border-radius:16px; padding:26px 28px; margin-bottom:16px;
+                    box-shadow:0 4px 20px rgba(0,119,182,0.07); border:1px solid rgba(0,119,182,0.07);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <span style="font-weight:600; color:var(--dark); font-size:15px;">{{ f.nama }}</span>
+                    <span style="color:var(--text-muted); font-size:13px; margin-left:10px;">{{ f.email }}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="padding:4px 14px; border-radius:50px; font-size:12px; font-weight:600;
+                        background:{{ '#dbeafe' if f.kategori == 'Saran' else ('#fef3c7' if f.kategori == 'Pertanyaan' else ('#fee2e2' if f.kategori == 'Kritik' else '#f3f4f6')) }};
+                        color:{{ '#1e40af' if f.kategori == 'Saran' else ('#92400e' if f.kategori == 'Pertanyaan' else ('#991b1b' if f.kategori == 'Kritik' else '#374151')) }};">
+                        {{ f.kategori }}
+                    </span>
+                    <span style="font-size:12px; color:var(--text-muted);">{{ f.dibuat_pada.strftime('%d %b %Y, %H:%M') }}</span>
+                    <form method="POST" action="/admin/feedback/hapus/{{ f.id }}" onsubmit="return confirm('Hapus feedback ini?')" style="display:inline;">
+                        <button type="submit" style="padding:5px 10px; border-radius:8px; font-size:12px; background:rgba(239,68,68,0.08); color:#dc2626; border:none; cursor:pointer; font-family:'Outfit',sans-serif; display:inline-flex; align-items:center; justify-content:center;">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+</button>
+                    </form>
+                </div>
+            </div>
+            <p style="font-size:14px; color:var(--text-muted); line-height:1.75; margin:0;">{{ f.pesan }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div style="background:white; border-radius:18px; padding:60px; text-align:center; box-shadow:var(--shadow);">
+        <p style="color:var(--text-muted); font-size:16px;">Belum ada feedback masuk.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

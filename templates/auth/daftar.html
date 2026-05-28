@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 60px 20px; background: var(--bg);">
+
+    <!-- Background decorative -->
+    <div style="position:fixed; top:-200px; right:-200px; width:600px; height:600px;
+                background:radial-gradient(circle, rgba(0,119,182,0.08) 0%, transparent 70%);
+                border-radius:50%; pointer-events:none; z-index:0;"></div>
+    <div style="position:fixed; bottom:-150px; left:-150px; width:500px; height:500px;
+                background:radial-gradient(circle, rgba(244,162,97,0.06) 0%, transparent 70%);
+                border-radius:50%; pointer-events:none; z-index:0;"></div>
+
+    <div style="position:relative; z-index:1; width:100%; max-width:520px;">
+
+        <!-- Header -->
+        <div style="text-align:center; margin-bottom:36px;">
+            <a href="/" style="font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:700; color:var(--primary); text-decoration:none; letter-spacing:-0.5px;">
+                Pariwisata<span style="color:var(--accent);">.</span>
+            </a>
+            <p style="margin-top:10px; font-size:13px; font-weight:600; letter-spacing:4px; text-transform:uppercase; color:var(--text-muted);">Buat Akun Baru</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for category, message in messages %}
+            <div style="padding:14px 18px; border-radius:12px; margin-bottom:20px; font-weight:500; font-size:14px;
+                {% if category == 'error' %}background:rgba(239,68,68,0.1); color:#dc2626; border:1px solid rgba(239,68,68,0.2);
+                {% else %}background:rgba(16,185,129,0.1); color:#059669; border:1px solid rgba(16,185,129,0.2);{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+
+        <!-- Card -->
+        <div style="background:white; border-radius:24px; padding:44px 48px; box-shadow:0 24px 80px rgba(0,119,182,0.1); border:1px solid rgba(0,119,182,0.08);">
+
+            <form method="POST" action="/daftar">
+
+                <!-- Nama -->
+                <div style="margin-bottom:20px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Nama Lengkap *</label>
+                    <input type="text" name="nama" required placeholder="Nama kamu"
+                           style="width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15);
+                                  font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;
+                                  background:rgba(0,119,182,0.02); transition:border 0.2s, background 0.2s;"
+                           onfocus="this.style.borderColor='var(--primary)';this.style.background='white'"
+                           onblur="this.style.borderColor='rgba(0,119,182,0.15)';this.style.background='rgba(0,119,182,0.02)'">
+                </div>
+
+                <!-- Email -->
+                <div style="margin-bottom:20px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Email *</label>
+                    <input type="email" name="email" required placeholder="emailkamu@gmail.com"
+                           style="width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15);
+                                  font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;
+                                  background:rgba(0,119,182,0.02); transition:border 0.2s, background 0.2s;"
+                           onfocus="this.style.borderColor='var(--primary)';this.style.background='white'"
+                           onblur="this.style.borderColor='rgba(0,119,182,0.15)';this.style.background='rgba(0,119,182,0.02)'">
+                </div>
+
+                <!-- Telepon -->
+                <div style="margin-bottom:20px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">
+                        No. WhatsApp <span style="font-weight:400; text-transform:none; letter-spacing:0;">(opsional)</span>
+                    </label>
+                    <input type="text" name="telepon" placeholder="08xxxxxxxxxx"
+                           style="width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15);
+                                  font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;
+                                  background:rgba(0,119,182,0.02); transition:border 0.2s, background 0.2s;"
+                           onfocus="this.style.borderColor='var(--primary)';this.style.background='white'"
+                           onblur="this.style.borderColor='rgba(0,119,182,0.15)';this.style.background='rgba(0,119,182,0.02)'">
+                </div>
+
+                <!-- Password -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:28px;">
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Password *</label>
+                        <input type="password" name="password" required placeholder="Min. 6 karakter"
+                               style="width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15);
+                                      font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;
+                                      background:rgba(0,119,182,0.02); transition:border 0.2s, background 0.2s;"
+                               onfocus="this.style.borderColor='var(--primary)';this.style.background='white'"
+                               onblur="this.style.borderColor='rgba(0,119,182,0.15)';this.style.background='rgba(0,119,182,0.02)'">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Konfirmasi *</label>
+                        <input type="password" name="konfirmasi" required placeholder="Ulangi password"
+                               style="width:100%; padding:13px 16px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15);
+                                      font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;
+                                      background:rgba(0,119,182,0.02); transition:border 0.2s, background 0.2s;"
+                               onfocus="this.style.borderColor='var(--primary)';this.style.background='white'"
+                               onblur="this.style.borderColor='rgba(0,119,182,0.15)';this.style.background='rgba(0,119,182,0.02)'">
+                    </div>
+                </div>
+
+                <!-- Tombol daftar -->
+                <button type="submit"
+                        style="width:100%; padding:15px; border-radius:50px; border:none;
+                               background:linear-gradient(135deg, var(--primary), var(--dark));
+                               color:white; font-family:'Outfit',sans-serif; font-size:15px; font-weight:600;
+                               cursor:pointer; letter-spacing:0.5px;
+                               transition:transform 0.2s, box-shadow 0.3s;"
+                        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 28px rgba(0,119,182,0.4)'"
+                        onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    Buat Akun →
+                </button>
+
+            </form>
+        </div>
+
+        <!-- Link masuk -->
+        <p style="text-align:center; margin-top:24px; font-size:14px; color:var(--text-muted);">
+            Sudah punya akun?
+            <a href="/masuk" style="color:var(--primary); font-weight:600; text-decoration:none;"
+               onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                Masuk di sini
+            </a>
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends "admin/base.html" %}
+{% block admin_content %}
+
+<div class="page-banner">
+    <div class="section-tag">Panel Admin</div>
+    <h2>Edit <em>{{ tempat.nama }}</em></h2>
+    <p>Perbarui informasi destinasi wisata dan paket harga</p>
+</div>
+
+<div style="max-width:800px; margin:0 auto; padding:50px 40px 80px;">
+    <div style="background:white; border-radius:20px; padding:40px; box-shadow:var(--shadow); border:1px solid rgba(0,119,182,0.07);">
+        <form method="POST" action="/admin/edit/{{ tempat.id }}" enctype="multipart/form-data">
+
+            <!-- Nama & Lokasi -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Nama Destinasi <span style="color:#dc2626;">*</span></label>
+                    <input type="text" name="nama" required value="{{ tempat.nama }}"
+                           style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Lokasi <span style="color:#dc2626;">*</span></label>
+                    <input type="text" name="lokasi" required value="{{ tempat.lokasi }}"
+                           style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                </div>
+            </div>
+
+            <!-- Deskripsi singkat -->
+            <div style="margin-bottom:22px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Deskripsi Singkat <span style="color:#dc2626;">*</span></label>
+                <input type="text" name="deskripsi" required value="{{ tempat.deskripsi }}"
+                       style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                       onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+            </div>
+
+            <!-- Upload Foto -->
+            <div style="margin-bottom:22px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">
+                    Foto Destinasi <span style="font-weight:400; color:var(--text-muted);"> — kosongkan jika tidak ingin ganti</span>
+                </label>
+                <div style="margin-bottom:12px; display:flex; align-items:center; gap:14px;">
+                    <img src="{{ url_for('static', filename='images/' + tempat.gambar) }}" alt="{{ tempat.nama }}"
+                         style="width:80px; height:60px; object-fit:cover; border-radius:8px; border:1px solid rgba(0,119,182,0.15);">
+                    <span style="font-size:13px; color:var(--text-muted);">Foto saat ini: <strong>{{ tempat.gambar }}</strong></span>
+                </div>
+                <input type="file" name="gambar" accept=".jpg,.jpeg,.png,.webp" id="foto-input" style="display:none;" onchange="previewFoto(this)">
+                <div onclick="document.getElementById('foto-input').click()"
+                     style="width:100%; padding:20px; border-radius:10px; border:2px dashed rgba(0,119,182,0.3); text-align:center; cursor:pointer; transition:border 0.2s; background:rgba(0,119,182,0.02);"
+                     onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='rgba(0,119,182,0.3)'">
+                    <div id="foto-preview" style="display:none; margin-bottom:8px;"><img id="preview-img" src="" style="max-height:120px; border-radius:8px; object-fit:cover;"></div>
+                    <div id="foto-placeholder" style="font-size:13px; color:var(--primary); font-weight:600; display:flex; align-items:center; justify-content:center; gap:7px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Klik untuk ganti foto
+</div>
+                </div>
+            </div>
+
+            <!-- Detail -->
+            <div style="margin-bottom:22px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Deskripsi Lengkap <span style="color:#dc2626;">*</span></label>
+                <textarea name="detail" required rows="4"
+                          style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none; resize:vertical;"
+                          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">{{ tempat.detail }}</textarea>
+            </div>
+
+            <!-- Tips -->
+            <div style="margin-bottom:22px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Tips Wisata <span style="color:#dc2626;">*</span></label>
+                <textarea name="tips" required rows="2"
+                          style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none; resize:vertical;"
+                          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">{{ tempat.tips }}</textarea>
+            </div>
+
+            <!-- Aktivitas & Kuliner -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Aktivitas <span style="color:#dc2626;">*</span> <span style="font-weight:400; color:var(--text-muted);">— pisahkan koma</span></label>
+                    <input type="text" name="aktivitas" required value="{{ tempat.aktivitas }}"
+                           style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Kuliner Khas <span style="color:#dc2626;">*</span> <span style="font-weight:400; color:var(--text-muted);">— pisahkan koma</span></label>
+                    <input type="text" name="kuliner" required value="{{ tempat.kuliner }}"
+                           style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                </div>
+            </div>
+
+            <!-- Transport -->
+            <div style="margin-bottom:28px;">
+                <label style="display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:8px;">Cara Menuju Lokasi <span style="color:#dc2626;">*</span></label>
+                <textarea name="transport" required rows="3"
+                          style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none; resize:vertical;"
+                          onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">{{ tempat.transport }}</textarea>
+            </div>
+
+            <!-- ===== PAKET ===== -->
+            <div style="border-top:1px solid rgba(0,119,182,0.1); padding-top:28px; margin-bottom:28px;">
+                <div style="font-size:14px; font-weight:600; color:var(--text); margin-bottom:20px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/>
+  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+  <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+  <line x1="12" y1="22.08" x2="12" y2="12"/>
+</svg> Paket Wisata</div>
+
+                <div style="display:flex; gap:8px;">
+                    {% for tipe, color, bg, border in [
+    ('basic',    '#0284c7', 'rgba(14,165,233,0.08)', 'rgba(14,165,233,0.3)'),
+    ('standard', '#d97706', 'rgba(245,158,11,0.08)',  'rgba(245,158,11,0.3)'),
+    ('premium',  '#7c3aed', 'rgba(139,92,246,0.08)',  'rgba(139,92,246,0.3)')
+] %}
+<button type="button" onclick="showTab('{{ tipe }}')" id="tab-{{ tipe }}"
+        style="padding:9px 20px; border-radius:10px 10px 0 0;
+               border:1.5px solid {{ border if loop.first else 'rgba(0,119,182,0.12)' }};
+               border-bottom:none;
+               background:{{ bg if loop.first else 'white' }};
+               font-family:'Outfit',sans-serif; font-size:13px; font-weight:600;
+               color:{{ color if loop.first else 'var(--text-muted)' }};
+               cursor:pointer;
+               display:inline-flex; align-items:center; gap:7px;">
+
+    {% if tipe == 'basic' %}
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22c0 0-8-4-8-12a8 8 0 0 1 16 0c0 8-8 12-8 12z"/>
+        <path d="M12 10v12"/>
+    </svg>
+    {% elif tipe == 'standard' %}
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+    </svg>
+    {% elif tipe == 'premium' %}
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 20h20"/>
+        <path d="M2 8l4 6 6-8 6 8 4-6v12H2z"/>
+    </svg>
+    {% endif %}
+
+    {{ tipe|capitalize }}
+</button>
+{% endfor %}
+                </div>
+
+                {% for tipe, color, bg, border in [
+    ('basic',    '#0284c7', 'rgba(14,165,233,0.08)', 'rgba(14,165,233,0.3)'),
+    ('standard', '#d97706', 'rgba(245,158,11,0.08)', 'rgba(245,158,11,0.3)'),
+    ('premium',  '#7c3aed', 'rgba(139,92,246,0.08)', 'rgba(139,92,246,0.3)')
+] %}
+{% set p = tempat.paket_by_tipe(tipe) %}
+                <div id="panel-{{ tipe }}" style="background:white; border:1.5px solid rgba(0,119,182,0.12); border-radius:0 10px 10px 10px; padding:24px; {{ '' if loop.first else 'display:none;' }}">
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px;">
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Harga / Orang (Rp)</label>
+                            <input type="number" name="harga_per_orang_{{ tipe }}" min="0" step="1000"
+                                   value="{{ p.harga_per_orang if p else '' }}" placeholder="500000"
+                                   style="width:100%; padding:10px 14px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none;"
+                                   onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Harga Flat / Grup (Rp)</label>
+                            <input type="number" name="harga_grup_{{ tipe }}" min="0" step="1000"
+                                   value="{{ p.harga_grup if p else '' }}" placeholder="3000000"
+                                   style="width:100%; padding:10px 14px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none;"
+                                   onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Min. Peserta</label>
+                            <input type="number" name="min_orang_{{ tipe }}" min="1"
+                                   value="{{ p.min_orang if p else 1 }}"
+                                   style="width:100%; padding:10px 14px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none;"
+                                   onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Fasilitas <span style="font-weight:400;">— pisahkan dengan koma</span></label>
+                        <input type="text" name="fasilitas_{{ tipe }}"
+                               value="{{ p.fasilitas if p else '' }}"
+                               placeholder="contoh: Pemandu wisata,Transportasi,Makan siang,Asuransi"
+                               style="width:100%; padding:10px 14px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:14px; color:var(--text); outline:none;"
+                               onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Tombol -->
+            <div style="display:flex; gap:12px;">
+                <button type="submit" class="btn-detail" style="margin-top:0; cursor:pointer; border:none; display:inline-flex; align-items:center; gap:7px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+    Simpan Perubahan
+</button>
+<a href="/admin" class="btn-back" style="margin-top:0;">Batal</a>
+</div>
+        </form>
+    </div>
+</div>
+
+<script>
+const COLORS  = { basic:'#0284c7', standard:'#d97706', premium:'#7c3aed' };
+const BGS     = { basic:'rgba(14,165,233,0.08)', standard:'rgba(245,158,11,0.08)', premium:'rgba(139,92,246,0.08)' };
+const BORDERS = { basic:'rgba(14,165,233,0.3)',  standard:'rgba(245,158,11,0.3)',  premium:'rgba(139,92,246,0.3)' };
+
+function showTab(tipe) {
+    ['basic','standard','premium'].forEach(t => {
+        const tab   = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tipe) {
+            tab.style.background   = BGS[t];
+            tab.style.color        = COLORS[t];
+            tab.style.border       = `1.5px solid ${BORDERS[t]}`;
+            tab.style.borderBottom = 'none';
+            panel.style.display    = 'block';
+        } else {
+            tab.style.background   = 'white';
+            tab.style.color        = 'var(--text-muted)';
+            tab.style.border       = '1.5px solid rgba(0,119,182,0.12)';
+            tab.style.borderBottom = 'none';
+            panel.style.display    = 'none';
+        }
+    });
+}
+
+function previewFoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('preview-img').src = e.target.result;
+            document.getElementById('foto-preview').style.display = 'block';
+            document.getElementById('foto-placeholder').innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+    </svg> Foto baru dipilih`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

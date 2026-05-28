@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-banner">
+    <div class="section-tag">Paket Wisata</div>
+    <h2>Pesan <em>Paket Wisata</em></h2>
+    <p>Pilih destinasi, paket, dan metode pembayaran</p>
+</div>
+
+<style>
+@media (max-width: 768px) {
+    .pesan-wrapper { padding: 30px 16px 60px !important; }
+    .pesan-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
+    .pesan-info-akun { padding: 14px 16px !important; margin-bottom: 20px !important; }
+    .tanggal-grid { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 480px) {
+    .tanggal-grid { grid-template-columns: 1fr !important; }
+}
+</style>
+
+<div class="pesan-wrapper" style="max-width:900px; margin:0 auto; padding:60px 40px 80px;">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}
+        <div style="padding:16px 20px; border-radius:12px; margin-bottom:28px; font-weight:500;
+                    background:#d1fae5; color:#065f46; border:1px solid #a7f3d0;">{{ message }}</div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <!-- Info akun -->
+    <div class="pesan-info-akun" style="background:white; border-radius:16px; padding:18px 24px; margin-bottom:28px;
+                box-shadow:0 4px 20px rgba(0,119,182,0.07); border:1px solid rgba(0,119,182,0.07);
+                display:flex; align-items:center; gap:14px;">
+        <div style="width:44px; height:44px; border-radius:50%; overflow:hidden; flex-shrink:0; background:linear-gradient(135deg, var(--primary), var(--dark)); display:flex; align-items:center; justify-content:center; color:white;">
+    {% if member.foto_profil %}
+    <img src="/static/images/profil/{{ member.foto_profil }}"
+         style="width:100%; height:100%; object-fit:cover;">
+    {% else %}
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+    {% endif %}
+</div>
+        <div>
+            <div style="font-weight:600; color:var(--dark); font-size:15px;">{{ member.nama }}</div>
+            <div style="font-size:13px; color:var(--text-muted);">{{ member.email }}</div>
+        </div>
+        <a href="/profil/edit" style="margin-left:auto; font-size:13px; color:var(--primary); text-decoration:none; font-weight:500;">Ubah profil</a>
+    </div>
+
+    <form method="POST" action="/pesan" enctype="multipart/form-data" id="pesan-form">
+
+        <div class="pesan-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:28px;">
+
+            <!-- KOLOM KIRI -->
+            <div>
+
+                <!-- Pilih Destinasi -->
+                <div style="margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Pilih Destinasi *</label>
+                    <div style="position:relative;">
+    <select name="wisata_id" id="wisata-select" required
+        style="
+        width:100%;
+        padding:12px 40px 12px 16px;
+        border-radius:10px;
+        border:1.5px solid rgba(0,119,182,0.2);
+        font-family:'Outfit',sans-serif;
+        font-size:15px;
+        color:var(--text);
+        outline:none;
+        background:white;
+        appearance:none;
+        -webkit-appearance:none;
+        -moz-appearance:none;
+        cursor:pointer;
+        transition:0.2s;
+        "
+        onfocus="this.style.borderColor='var(--primary)'"
+        onblur="this.style.borderColor='rgba(0,119,182,0.2)'"
+        onchange="updatePaket()">
+
+        <option value="" disabled selected>-- Pilih destinasi --</option>
+        {% for w in wisata %}
+        <option value="{{ w.id }}">{{ w.nama }} — {{ w.lokasi }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- icon panah custom -->
+    <div style="
+        position:absolute;
+        right:14px;
+        top:50%;
+        transform:translateY(-50%);
+        pointer-events:none;
+        color:#0077b6;
+        font-size:12px;
+    ">
+        ▼
+    </div>
+</div>
+                </div>
+
+                <!-- Tanggal & Jumlah Orang -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:22px;" class="tanggal-grid">
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Tanggal Kunjungan *</label>
+                        <input type="date" name="tanggal" required
+                               style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                               onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'"
+                               onchange="hitungTotal()">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Jumlah Orang *</label>
+                        <input type="number" name="jumlah_orang" id="jumlah-orang" required min="1" max="100" placeholder="1" value="1"
+                               style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                               onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'"
+                               oninput="hitungTotal()">
+                    </div>
+                </div>
+
+                <!-- Nomor WA -->
+                <div style="margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Nomor WhatsApp *</label>
+                    <input type="text" name="telepon" required placeholder="08xxxxxxxxxx" value="{{ member.telepon or '' }}"
+                           style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none;"
+                           onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'">
+                </div>
+
+                <!-- Catatan -->
+                <div style="margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Catatan <span style="font-weight:400;">(opsional)</span></label>
+                    <textarea name="pesan" rows="3" placeholder="Ada permintaan khusus?"
+                              style="width:100%; padding:12px 16px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); font-family:'Outfit',sans-serif; font-size:15px; color:var(--text); outline:none; resize:vertical;"
+                              onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='rgba(0,119,182,0.2)'"></textarea>
+                </div>
+
+            </div>
+
+            <!-- KOLOM KANAN -->
+            <div>
+
+                <!-- Pilih Paket -->
+                <div style="margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px;">Pilih Paket *</label>
+                    <div id="paket-placeholder" style="background:rgba(0,119,182,0.03); border:1.5px dashed rgba(0,119,182,0.2); border-radius:12px; padding:28px; text-align:center; color:var(--text-muted); font-size:14px;">
+                        ← Pilih destinasi dulu untuk melihat paket tersedia
+                    </div>
+                    <div id="paket-cards" style="display:none; display:flex; flex-direction:column; gap:12px; display:none;"></div>
+                    <input type="hidden" name="tipe_paket" id="tipe-paket-input" value="">
+                    <input type="hidden" name="metode_harga" id="metode-harga-input" value="per_orang">
+                    <input type="hidden" name="harga_total" id="harga-total-input" value="0">
+                </div>
+
+                <!-- Metode harga -->
+                <div id="metode-wrap" style="display:none; margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Metode Harga</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <label id="btn-per-orang" onclick="setMetode('per_orang')"
+                               style="padding:12px 14px; border-radius:10px; border:1.5px solid var(--primary); background:rgba(0,119,182,0.06); cursor:pointer; text-align:center; transition:all 0.2s;">
+                            <div style="font-size:13px; font-weight:600; color:var(--primary);">Per Orang</div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;" id="label-per-orang">—</div>
+                        </label>
+                        <label id="btn-per-grup" onclick="setMetode('per_grup')"
+                               style="padding:12px 14px; border-radius:10px; border:1.5px solid rgba(0,119,182,0.2); background:white; cursor:pointer; text-align:center; transition:all 0.2s;">
+                            <div style="font-size:13px; font-weight:600; color:var(--text-muted);">Per Grup</div>
+                            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;" id="label-per-grup">—</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fasilitas paket terpilih -->
+                <div id="fasilitas-wrap" style="display:none; margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Fasilitas Paket</label>
+                    <div id="fasilitas-list" style="background:rgba(0,119,182,0.04); border-radius:12px; padding:16px 20px;"></div>
+                </div>
+
+                <!-- Estimasi Harga -->
+                <div id="estimasi-wrap" style="display:none; background:linear-gradient(135deg,var(--primary),var(--dark)); border-radius:16px; padding:22px 24px; color:white; margin-bottom:22px;">
+                    <div style="font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; opacity:0.7; margin-bottom:6px;">Estimasi Total</div>
+                    <div style="font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:700; line-height:1;" id="estimasi-total">Rp 0</div>
+                    <div style="font-size:12px; opacity:0.65; margin-top:6px;" id="estimasi-detail"></div>
+                </div>
+
+                <!-- Upload Bukti Bayar -->
+                <div id="bukti-wrap" style="display:none; margin-bottom:22px;">
+                    <label style="display:block; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Upload Bukti Transfer <span style="font-weight:400;">(opsional, bisa dikirim nanti)</span></label>
+
+                    <!-- Info rekening -->
+                    <div style="background:rgba(0,119,182,0.05); border-radius:10px; padding:14px 18px; margin-bottom:12px; font-size:13px; color:var(--text-muted); line-height:2;">
+                        <div style="display:flex;align-items:center;gap:8px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M7 10V6a5 5 0 0 1 10 0v4"/></svg> <strong style="color:var(--dark);">BCA</strong> · 1234 5678 90 · a/n Pariwisata Indonesia</div>
+                        <div style="display:flex;align-items:center;gap:8px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="10" width="18" height="11" rx="1"/><path d="M7 10V6a5 5 0 0 1 10 0v4"/></svg> <strong style="color:var(--dark);">Mandiri</strong> · 098 765 4321 · a/n Pariwisata Indonesia</div>
+                        <div style="display:flex;align-items:center;gap:8px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> <strong style="color:var(--dark);">GoPay/OVO/Dana</strong> · 0812-3456-7890</div>
+                    </div>
+
+                    <input type="file" name="bukti_bayar" id="bukti-input" accept=".jpg,.jpeg,.png,.webp"
+                           style="display:none;" onchange="previewBukti(this)">
+                    <div onclick="document.getElementById('bukti-input').click()"
+                         style="width:100%; padding:18px; border-radius:10px; border:2px dashed rgba(0,119,182,0.25); text-align:center; cursor:pointer; transition:border 0.2s;"
+                         onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='rgba(0,119,182,0.25)'">
+                        <div id="bukti-preview" style="display:none; margin-bottom:8px;">
+                            <img id="bukti-img" src="" style="max-height:100px; border-radius:8px; object-fit:cover;">
+                        </div>
+                        <div id="bukti-placeholder" style="font-size:13px; color:var(--primary); font-weight:600; display:flex; align-items:center; justify-content:center; gap:7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Klik untuk upload bukti transfer</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tombol Submit -->
+        <div style="border-top:1px solid rgba(0,119,182,0.1); padding-top:28px; margin-top:8px;">
+            <button type="submit" id="btn-submit" class="btn-detail"
+                    style="margin-top:0; cursor:pointer; border:none; width:100%; justify-content:center; font-size:16px; padding:16px; opacity:0.5; pointer-events:none;">
+                Kirim Pemesanan 
+            </button>
+            <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:12px;">
+                Pilih destinasi dan paket untuk melanjutkan
+            </p>
+        </div>
+
+    </form>
+</div>
+
+<script>
+const PAKET_DATA = {{ paket_data_json|safe }};
+let selectedTipe   = null;
+let selectedMetode = 'per_orang';
+let currentPaket   = null;
+
+const TIPE_CONFIG = {
+    basic: {
+        label: 'Basic', color: '#0ea5e9', bg: 'rgba(14,165,233,0.06)',
+        icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c0 0-8-4-8-12a8 8 0 0 1 16 0c0 8-8 12-8 12z"/><path d="M12 10v12"/></svg>`
+    },
+    standard: {
+        label: 'Standard', color: '#f59e0b', bg: 'rgba(245,158,11,0.06)',
+        icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+    },
+    premium: {
+        label: 'Premium', color: '#8b5cf6', bg: 'rgba(139,92,246,0.06)',
+        icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M2 8l4 6 6-8 6 8 4-6v12H2z"/></svg>`
+    },
+};
+
+function fmtRp(n) {
+    return 'Rp ' + Number(n).toLocaleString('id-ID');
+}
+
+function updatePaket() {
+    const wisataId = document.getElementById('wisata-select').value;
+    const container = document.getElementById('paket-cards');
+    const placeholder = document.getElementById('paket-placeholder');
+
+    selectedTipe = null;
+    document.getElementById('tipe-paket-input').value = '';
+    document.getElementById('estimasi-wrap').style.display = 'none';
+    document.getElementById('fasilitas-wrap').style.display = 'none';
+    document.getElementById('metode-wrap').style.display = 'none';
+    document.getElementById('bukti-wrap').style.display = 'none';
+    setSubmitState(false);
+
+    const paket = PAKET_DATA[wisataId];
+    if (!paket || Object.keys(paket).length === 0) {
+        placeholder.style.display = 'block';
+        placeholder.textContent = 'Belum ada paket untuk destinasi ini.';
+        container.style.display = 'none';
+        return;
+    }
+
+    placeholder.style.display = 'none';
+    container.style.display = 'flex';
+    container.innerHTML = '';
+
+    ['basic','standard','premium'].forEach(tipe => {
+        if (!paket[tipe]) return;
+        const p = paket[tipe];
+        const cfg = TIPE_CONFIG[tipe];
+        const card = document.createElement('div');
+        card.id = `paket-card-${tipe}`;
+        card.style.cssText = `padding:16px 20px; border-radius:12px; border:1.5px solid rgba(0,119,182,0.15); background:white; cursor:pointer; transition:all 0.2s;`;
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${cfg.icon}
+<span style="font-weight:700; font-size:15px; color:${cfg.color};">${cfg.label}</span>
+</div>
+                <div style="text-align:right;">
+                    <div style="font-size:13px; font-weight:600; color:var(--dark);">${fmtRp(p.harga_per_orang)}<span style="font-weight:400; color:var(--text-muted); font-size:11px;">/org</span></div>
+                    <div style="font-size:11px; color:var(--text-muted);">Grup: ${fmtRp(p.harga_grup)}</div>
+                </div>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">Min. ${p.min_orang} orang</div>`;
+        card.addEventListener('click', () => selectPaket(tipe));
+        container.appendChild(card);
+    });
+}
+
+function selectPaket(tipe) {
+    const wisataId = document.getElementById('wisata-select').value;
+    const paket    = PAKET_DATA[wisataId];
+    if (!paket || !paket[tipe]) return;
+
+    selectedTipe = tipe;
+    currentPaket = paket[tipe];
+    document.getElementById('tipe-paket-input').value = tipe;
+
+    // Highlight kartu terpilih
+    ['basic','standard','premium'].forEach(t => {
+        const c = document.getElementById(`paket-card-${t}`);
+        if (!c) return;
+        const cfg = TIPE_CONFIG[t];
+        if (t === tipe) {
+            c.style.border = `1.5px solid ${cfg.color}`;
+            c.style.background = cfg.bg;
+            c.style.transform = 'scale(1.02)';
+        } else {
+            c.style.border = '1.5px solid rgba(0,119,182,0.15)';
+            c.style.background = 'white';
+            c.style.transform = '';
+        }
+    });
+
+    // Metode harga
+    const metodeWrap = document.getElementById('metode-wrap');
+    metodeWrap.style.display = 'block';
+    document.getElementById('label-per-orang').textContent = fmtRp(currentPaket.harga_per_orang) + ' × orang';
+    document.getElementById('label-per-grup').textContent  = fmtRp(currentPaket.harga_grup) + ' flat';
+    setMetode(selectedMetode);
+
+    // Fasilitas
+    const fas = currentPaket.fasilitas;
+    if (fas && fas.length > 0) {
+        document.getElementById('fasilitas-wrap').style.display = 'block';
+        document.getElementById('fasilitas-list').innerHTML = fas.map(f =>
+            `<div style="display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid rgba(0,119,182,0.07); font-size:14px; color:var(--text-muted);">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg> ${f}
+            </div>`
+        ).join('');
+    } else {
+        document.getElementById('fasilitas-wrap').style.display = 'none';
+    }
+
+    document.getElementById('bukti-wrap').style.display = 'block';
+    hitungTotal();
+}
+
+function setMetode(metode) {
+    selectedMetode = metode;
+    document.getElementById('metode-harga-input').value = metode;
+    const btnO = document.getElementById('btn-per-orang');
+    const btnG = document.getElementById('btn-per-grup');
+    if (metode === 'per_orang') {
+        btnO.style.border = '1.5px solid var(--primary)';
+        btnO.style.background = 'rgba(0,119,182,0.06)';
+        btnO.querySelector('div').style.color = 'var(--primary)';
+        btnG.style.border = '1.5px solid rgba(0,119,182,0.2)';
+        btnG.style.background = 'white';
+        btnG.querySelector('div').style.color = 'var(--text-muted)';
+    } else {
+        btnG.style.border = '1.5px solid var(--primary)';
+        btnG.style.background = 'rgba(0,119,182,0.06)';
+        btnG.querySelector('div').style.color = 'var(--primary)';
+        btnO.style.border = '1.5px solid rgba(0,119,182,0.2)';
+        btnO.style.background = 'white';
+        btnO.querySelector('div').style.color = 'var(--text-muted)';
+    }
+    hitungTotal();
+}
+
+function hitungTotal() {
+    if (!currentPaket || !selectedTipe) return;
+    const jumlah = parseInt(document.getElementById('jumlah-orang').value) || 1;
+    let total = 0;
+    let detail = '';
+
+    if (selectedMetode === 'per_orang') {
+        total  = currentPaket.harga_per_orang * jumlah;
+        detail = `${fmtRp(currentPaket.harga_per_orang)} × ${jumlah} orang`;
+    } else {
+        total  = currentPaket.harga_grup;
+        detail = `Harga flat per grup (maks fleksibel)`;
+    }
+
+    document.getElementById('harga-total-input').value = total;
+    document.getElementById('estimasi-total').textContent = fmtRp(total);
+    document.getElementById('estimasi-detail').textContent = detail;
+    document.getElementById('estimasi-wrap').style.display = 'block';
+    setSubmitState(true);
+}
+
+function setSubmitState(enabled) {
+    const btn = document.getElementById('btn-submit');
+    const hint = btn.nextElementSibling;
+    btn.style.opacity        = enabled ? '1' : '0.5';
+    btn.style.pointerEvents  = enabled ? 'auto' : 'none';
+    hint.style.display       = enabled ? 'none' : 'block';
+}
+
+function previewBukti(input) {
+    if (!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('bukti-img').src = e.target.result;
+        document.getElementById('bukti-preview').style.display = 'block';
+        document.getElementById('bukti-placeholder').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg> Bukti dipilih, klik untuk ganti';
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+// Set min date ke hari ini
+document.querySelector('input[type="date"]').min = new Date().toISOString().split('T')[0];
+</script>
+
+{% endblock %}

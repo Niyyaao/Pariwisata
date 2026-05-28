@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-video">
+    <video autoplay muted loop playsinline class="bg-video">
+        <source src="{{ url_for('static', filename='videos/hero.mp4') }}" type="video/mp4">
+    </video>
+
+    <div class="hero-overlay">
+        <span class="tagline">Wonderful Indonesia</span>
+        <h1>Experience the<br><em>Diversity</em></h1>
+        <p>Discover breathtaking landscapes, rich cultural heritage, and unforgettable adventures across the archipelago.</p>
+        <a href="/wisata" class="btn">Jelajahi Destinasi</a>
+    </div>
+
+    <div class="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+    </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+    <div class="stat reveal">
+        <span class="stat-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+        </span>
+        <h2><span class="counter" data-target="17000">0</span><sup>+</sup></h2>
+        <p>Pulau</p>
+    </div>
+    <div class="stat reveal reveal-delay-1">
+        <span class="stat-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+        </span>
+        <h2><span class="counter" data-target="600">0</span><sup>+</sup></h2>
+        <p>Suku Etnis</p>
+    </div>
+    <div class="stat reveal reveal-delay-2">
+        <span class="stat-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+                <line x1="9" y1="3" x2="9" y2="18"/>
+                <line x1="15" y1="6" x2="15" y2="21"/>
+            </svg>
+        </span>
+        <h2><span class="counter" data-target="38">0</span></h2>
+        <p>Provinsi</p>
+    </div>
+</section>
+
+<!-- PARALLAX -->
+<section class="parallax">
+    <div class="parallax-content reveal">
+        <h2>Keajaiban Alam Indonesia</h2>
+        <p>Dari Sabang sampai Merauke</p>
+    </div>
+</section>
+
+<!-- EDITORIAL -->
+<section class="editorial">
+    <div class="editorial-image">
+        <img src="{{ url_for('static', filename='images/Raja.jpg') }}" alt="Gunung Bromo">
+    </div>
+    <div class="editorial-text">
+        <div class="section-tag">Tentang Indonesia</div>
+        <h2>Pesona Alam yang Tiada Dua</h2>
+        <p>
+            Dari pegunungan megah hingga lautan biru yang luas,
+            Indonesia menghadirkan pengalaman wisata yang autentik
+            dan berkesan. Setiap sudut nusantara menyimpan keajaiban
+            yang menunggu untuk ditemukan.
+        </p>
+        <a href="/wisata" class="btn-official-light">Lihat Semua Destinasi</a>
+    </div>
+</section>
+
+
+
+<!-- MAP -->
+<section class="map-section">
+    <div class="section-tag reveal">Sebaran Wilayah</div>
+    <h2 class="reveal">Peta Indonesia</h2>
+    <p class="reveal">Lebih dari 17.000 pulau membentang dari Sabang hingga Merauke</p>
+    <div class="map-wrapper reveal">
+        <img src="{{ url_for('static', filename='images/map.png') }}" alt="Peta Indonesia">
+    </div>
+</section>
+
+{% endblock %}
